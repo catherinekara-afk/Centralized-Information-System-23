@@ -20,9 +20,14 @@ import jwt
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-change-me')
 
-# Always use the database in the backend directory
+# Always use the database in the backend directory (or DATABASE_PATH if set)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-app.config['DATABASE'] = os.path.join(BASE_DIR, 'student_management.db')
+DEFAULT_DB = os.path.join(BASE_DIR, 'student_management.db')
+DB_PATH = os.getenv('DATABASE_PATH', DEFAULT_DB)
+DB_DIR = os.path.dirname(DB_PATH)
+if DB_DIR and not os.path.exists(DB_DIR):
+    os.makedirs(DB_DIR, exist_ok=True)
+app.config['DATABASE'] = DB_PATH
 
 # Determine where to serve static files from
 STATIC_FOLDER = os.path.dirname(os.path.abspath(__file__))
